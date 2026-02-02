@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { Monitor, BarChart3, Users, Globe } from "lucide-react";
@@ -39,9 +39,23 @@ const Solutions = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], ["20%", "-20%"]);
+
+  const scrollToContact = () => {
+    const element = document.querySelector("#contact");
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
-    <section id="solutions" className="py-24 relative" ref={ref}>
-      <div className="absolute inset-0 accent-glow opacity-30" />
+    <section id="solutions" className="py-24 relative overflow-hidden" ref={ref}>
+      <motion.div style={{ y }} className="absolute inset-0 accent-glow opacity-30" />
       
       <div className="container mx-auto px-4 md:px-6 relative z-10">
         <motion.div
@@ -80,7 +94,12 @@ const Solutions = () => {
               <p className="text-sm text-muted-foreground mb-6 flex-grow">
                 {solution.description}
               </p>
-              <Button variant="ghost" size="sm" className="w-fit text-muted-foreground hover:text-foreground">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-fit text-muted-foreground hover:text-foreground"
+                onClick={scrollToContact}
+              >
                 Learn more
               </Button>
             </motion.div>

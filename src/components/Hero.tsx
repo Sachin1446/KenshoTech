@@ -1,6 +1,7 @@
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { Shield, Heart, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useRef } from "react";
 
 const features = [
   {
@@ -21,11 +22,33 @@ const features = [
 ];
 
 const Hero = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
+  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+
+  const scrollToSection = (href: string) => {
+    const element = document.querySelector(href);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
-    <section className="relative min-h-screen flex flex-col justify-center pt-20 overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute inset-0 hero-gradient" />
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-3xl" />
+    <section
+      ref={ref}
+      className="relative min-h-screen flex flex-col justify-center pt-20 overflow-hidden"
+    >
+      {/* Parallax Background Effects */}
+      <motion.div style={{ y }} className="absolute inset-0 hero-gradient" />
+      <motion.div
+        style={{ y, opacity }}
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-3xl"
+      />
       <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
 
       <div className="container mx-auto px-4 md:px-6 relative z-10">
@@ -70,10 +93,18 @@ const Hero = () => {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-20"
         >
-          <Button variant="hero" size="lg">
+          <Button
+            variant="hero"
+            size="lg"
+            onClick={() => scrollToSection("#contact")}
+          >
             Get started
           </Button>
-          <Button variant="heroOutline" size="lg">
+          <Button
+            variant="heroOutline"
+            size="lg"
+            onClick={() => scrollToSection("#solutions")}
+          >
             Explore solutions
           </Button>
         </motion.div>

@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { FlaskConical, Cog, GraduationCap, TrendingUp } from "lucide-react";
@@ -34,9 +34,16 @@ const Services = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], ["30%", "-30%"]);
+
   return (
-    <section id="services" className="py-24 relative" ref={ref}>
-      <div className="absolute inset-0 accent-glow opacity-20" />
+    <section id="services" className="py-24 relative overflow-hidden" ref={ref}>
+      <motion.div style={{ y }} className="absolute inset-0 accent-glow opacity-20" />
       
       <div className="container mx-auto px-4 md:px-6 relative z-10">
         <motion.div

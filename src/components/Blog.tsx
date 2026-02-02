@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { ArrowRight } from "lucide-react";
@@ -31,8 +31,15 @@ const Blog = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const scale = useTransform(scrollYProgress, [0, 0.5], [0.95, 1]);
+
   return (
-    <section id="insights" className="py-24 relative" ref={ref}>
+    <section id="insights" className="py-24 relative overflow-hidden" ref={ref}>
       <div className="container mx-auto px-4 md:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -48,7 +55,7 @@ const Blog = () => {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <motion.div style={{ scale }} className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {articles.map((article, index) => (
             <motion.article
               key={article.title}
@@ -77,7 +84,7 @@ const Blog = () => {
               </div>
             </motion.article>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
